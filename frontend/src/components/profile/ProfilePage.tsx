@@ -48,10 +48,90 @@ export const ProfilePage: React.FC = () => {
 
   const handleChange = (e: React.ChangeEvent<any>) => {
     const { name, value } = e.target;
-    setData(prev => ({
-      ...prev,
-      [name]: value === '' ? (name.includes('skills') ? [] : name.includes('experience') ? [] : name.includes('education') ? {} : '') : value,
-    }));
+    setData(prev => {
+      // Handle top-level fields
+      if (name === 'name' || name === 'current_role' || name === 'location') {
+        return { ...prev, [name]: value === '' ? '' : value };
+      }
+      // Handle skills: name format is "skill_${index}_name" or "skill_${index}_level"
+      if (name.startsWith('skill_')) {
+        const parts = name.split('_');
+        const idx = parseInt(parts[1], 10);
+        if (name.endsWith('_name')) {
+          if (value === '') {
+            // Remove skill if name is empty
+            if (prev.skills.length === 1) {
+              return { ...prev, skills: [] };
+            }
+            return {
+              ...prev,
+              skills: prev.skills.map((_, i) => i === idx ? { name: '', level: 'beginner' } : _),
+            };
+          }
+          return {
+            ...prev,
+            skills: prev.skills.map((s, i) =>
+              i === idx ? { ...s, name: value } : s
+            ),
+          };
+        } else if (name.endsWith('_level')) {
+          return {
+            ...prev,
+            skills: prev.skills.map((s, i) =>
+              i === idx ? { ...s, level: value } : s
+            ),
+          };
+        }
+      }
+      // Handle contact type: name format is "contact_type"
+      if (name === 'contact_type') {
+        return {
+          ...prev,
+          contacts: [
+            ...prev.contacts,
+            { type: value, value: prev.contacts[prev.contacts.length - 1]?.value || '' },
+          ],
+        };
+      }
+      // Handle contact value: name format is "contact_value"
+      if (name === 'contact_value') {
+        // Find the last contact and update its value
+        const newContacts = [...prev.contacts];
+        if (newContacts.length > 0) {
+          newContacts[newContacts.length - 1].value = value === '' ? '' : value;
+        }
+        return { ...prev, contacts: newContacts };
+      }
+      // Handle screening question: name format is "screening_question"
+      if (name === 'screening_question') {
+        return {
+          ...prev,
+          screening_answers: {
+            ...prev.screening_answers,
+            [value]: prev.screening_answers[value] || '',
+          },
+        };
+      }
+      // Handle screening answer: name format is "screening_answer"
+      if (name === 'screening_answer') {
+        const newAnswers = { ...prev.screening_answers };
+        newAnswers[Object.keys(newAnswers).find(k => k !== 'notify_new_jobs') || 'availability'] =
+          value;
+        return { ...prev, screening_answers: newAnswers };
+      }
+      // Handle notify_new_jobs checkbox
+      if (name === 'notify_new_jobs') {
+        return {
+          ...prev,
+          screening_answers: {
+            ...prev.screening_answers,
+            notify_new_jobs: value === 'on' ? 'yes' : 'no',
+          },
+        };
+      }
+      // Default: set as top-level field
+      return { ...prev, [name]: value === '' ? '' : value };
+    });
     setDirty(true);
   };
 
