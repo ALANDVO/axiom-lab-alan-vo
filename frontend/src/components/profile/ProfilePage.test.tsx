@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import { vi, describe, it, expect } from 'vitest';
 import { ProfilePage } from './ProfilePage';
 
@@ -36,88 +36,45 @@ describe('ProfilePage', () => {
     expect(pageContent).toContain('Settings');
   });
 
-  it('completeness increases when name is filled', () => {
-    render(<ProfilePage />);
-    // Use container-scoped query - find the name input by its label text within the profile section
+  it('completeness increases when name is filled', async () => {
     const { container } = render(<ProfilePage />);
-    const nameLabel = container.querySelector('label');
-    expect(nameLabel).toBeInTheDocument();
-    const nameInput = nameLabel?.querySelector('input');
-    if (nameInput) {
-      nameInput.dispatchEvent(new Event('input', { bubbles: true }));
-      nameInput.value = 'Alan Vo';
-      nameInput.dispatchEvent(new Event('input', { bubbles: true }));
-    }
+    const nameInput = container.querySelector('input[name="name"]');
+    expect(nameInput).toBeInTheDocument();
+    await act(async () => {
+      fireEvent.input(nameInput, { target: { value: 'Alan Vo' } });
+    });
     
+    // After filling name, completeness should be 15% (name weight is 15 out of 100 total)
     const percentSpans = screen.getAllByText(/15%/);
     expect(percentSpans.length).toBeGreaterThan(0);
   });
 
-  it('completeness increases when role is filled', () => {
-    render(<ProfilePage />);
-    const { container } = render(<ProfilePage />);
-    const roleLabels = container.querySelectorAll('label');
-    let roleInputFound = false;
-    for (const label of roleLabels) {
-      if (label.textContent.includes('Current Role') || label.textContent.includes('Role')) {
-        const input = label.querySelector('input');
-        if (input) {
-          input.dispatchEvent(new Event('input', { bubbles: true }));
-          input.value = 'Software Engineer';
-          input.dispatchEvent(new Event('input', { bubbles: true }));
-          roleInputFound = true;
-          break;
-        }
-      }
-    }
-    expect(roleInputFound).toBeTruthy();
-    
-    const percentSpans = screen.getAllByText(/25%/);
-    expect(percentSpans.length).toBeGreaterThan(0);
-  });
-
-  it('completeness reaches higher percentage with more fields filled', () => {
-    render(<ProfilePage />);
+  it('completeness increases when all basic fields filled', async () => {
     const { container } = render(<ProfilePage />);
     
     // Fill name
-    const nameLabel = container.querySelector('label');
-    const nameInput = nameLabel?.querySelector('input');
-    if (nameInput) {
-      nameInput.dispatchEvent(new Event('input', { bubbles: true }));
-      nameInput.value = 'Alan Vo';
-      nameInput.dispatchEvent(new Event('input', { bubbles: true }));
-    }
+    const nameInput = container.querySelector('input[name="name"]');
+    expect(nameInput).toBeInTheDocument();
+    await act(async () => {
+      fireEvent.input(nameInput, { target: { value: 'Alan Vo' } });
+    });
     
     // Fill role
-    const roleLabels = container.querySelectorAll('label');
-    for (const label of roleLabels) {
-      if (label.textContent.includes('Current Role') || label.textContent.includes('Role')) {
-        const input = label.querySelector('input');
-        if (input) {
-          input.dispatchEvent(new Event('input', { bubbles: true }));
-          input.value = 'Software Engineer';
-          input.dispatchEvent(new Event('input', { bubbles: true }));
-          break;
-        }
-      }
-    }
+    const roleInput = container.querySelector('input[name="current_role"]');
+    expect(roleInput).toBeInTheDocument();
+    await act(async () => {
+      fireEvent.input(roleInput, { target: { value: 'Software Engineer' } });
+    });
     
     // Fill location
-    const locationLabels = container.querySelectorAll('label');
-    for (const label of locationLabels) {
-      if (label.textContent.includes('Location')) {
-        const input = label.querySelector('input');
-        if (input) {
-          input.dispatchEvent(new Event('input', { bubbles: true }));
-          input.value = 'San Francisco, CA';
-          input.dispatchEvent(new Event('input', { bubbles: true }));
-          break;
-        }
-      }
-    }
+    const locationInput = container.querySelector('input[name="location"]');
+    expect(locationInput).toBeInTheDocument();
+    await act(async () => {
+      fireEvent.input(locationInput, { target: { value: 'San Francisco, CA' } });
+    });
     
-    const percentSpans = screen.getAllByText(/40%|50%|60%|70%|80%|100%/);
+    // Name(15) + Role(10) + Location(10) = 35%
+    const percentSpans = screen.getAllByText(/35%/);
     expect(percentSpans.length).toBeGreaterThan(0);
   });
 });
