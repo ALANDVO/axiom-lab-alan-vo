@@ -35,7 +35,7 @@
     {
       "id": "candidate-profile-redesign",
       "title": "Candidate Profile Redesign",
-      "status": "in_progress",
+      "status": "done",
       "acceptance": [
         "Single-page profile replacing 8-tab structure",
         "Unified autosave editing pattern across sections",
@@ -56,7 +56,7 @@
       "status": "planned",
       "acceptance": [
         "Opt-in per-job sharing of anonymized application process data",
-        "K-anonymity floor (N≥5) before showing aggregates",
+        "K-anonymity floor (N\u22655) before showing aggregates",
         "Aggregate display: tracker count, stage timing buckets, outcome distribution",
         "Backend aggregation API, frontend job posting integration"
       ],
