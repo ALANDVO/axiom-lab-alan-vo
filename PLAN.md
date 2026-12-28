@@ -26,7 +26,7 @@ Tests: `backend/tests/test_dictionary.py`, `frontend/src/components/DictionarySe
 
 ### candidate-profile-redesign — Candidate Profile Redesign
 
-Status: in_progress
+Status: done
 
 Acceptance:
 - Single-page profile replacing 8-tab structure

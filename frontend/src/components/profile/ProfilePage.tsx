@@ -93,16 +93,6 @@ export const ProfilePage: React.FC = () => {
           ],
         };
       }
-      // Handle contact value: name format is "contact_value"
-      if (name === 'contact_value') {
-        // Find the last contact and update its value
-        const newContacts = [...prev.contacts];
-        if (newContacts.length > 0) {
-          newContacts[newContacts.length - 1].value = value === '' ? '' : value;
-        }
-        return { ...prev, contacts: newContacts };
-      }
-      // Handle screening question: name format is "screening_question"
       if (name === 'screening_question') {
         return {
           ...prev,
@@ -168,6 +158,14 @@ export const ProfilePage: React.FC = () => {
       const newEdu = [...prev.education];
       newEdu.splice(idx, 1);
       return { ...prev, education: newEdu };
+    });
+  };
+
+  const removeContact = (idx: number) => {
+    setData(prev => {
+      const newContacts = [...prev.contacts];
+      newContacts.splice(idx, 1);
+      return { ...prev, contacts: newContacts };
     });
   };
 
